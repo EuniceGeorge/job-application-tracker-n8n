@@ -1,0 +1,13 @@
+# Secrets and local config
+.env
+*.key
+credentials*.json
+
+# Large media: link the Loom video instead of committing it
+*.mp4
+*.mov
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/

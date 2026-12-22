@@ -1,0 +1,718 @@
+{
+  "name": "Job Application Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=APPLICATION CONFIRMATION -  {{ $json['Position '] }}",
+        "emailType": "text",
+        "message": "=Dear {{ $json['Full Name'] }}, \n\nThank you for applying for {{ $json['Position '] }} position. \n\nWe have successfully received your application and our team will review your details. \nIf your application is shortlisted, you will receive an invitation for an interview.\n\nBest regards,\nHR Team",
+        "options": {}
+      },
+      "id": "31824306-1dd4-44aa-ac69-913ef50a29cc",
+      "name": "ConfirmationMessage",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        16
+      ],
+      "webhookId": "0c3fff81-09fc-4dd6-8da3-501f9197360e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "hr@example.com",
+        "subject": "=New Job Applicant - {{ $('FilterSheet').item.json['Position '] }}",
+        "emailType": "text",
+        "message": "=A new job application has been received. {{ $('Google Sheets Trigger').item.json['Position '] }}\n\nApplicant: {{ $('FilterSheet').item.json['Full Name'] }}\nEmail: {{ $('FilterSheet').item.json.Email }}\nPosition: {{ $('FilterSheet').item.json['Position '] }}\nYears of Experience:{{ $('FilterSheet').item.json['Years of Experience'] }} \nPortfolio/Bio: {{ $('FilterSheet').item.json['Link to Portfolio'] }}\n\nThe applicant's details have been saved to the recruitment spreadsheet. \nPlease review the application as required.\n\nBest regards,\nRecruitment Team",
+        "options": {}
+      },
+      "id": "82bd65a5-9970-4136-8286-66f9b00c3b55",
+      "name": "HRnotification",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        16
+      ],
+      "webhookId": "30ef17ae-6db1-4867-ac0a-cf822b9a5288",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c4d92172-c7d9-4025-9130-ca17c5dd7f13",
+              "name": "Experience",
+              "value": "={{ $('FilterSheet').item.json['Years of Experience'] }}",
+              "type": "number"
+            },
+            {
+              "id": "dbd91fe3-e14f-4800-977d-8e4121f2b9d8",
+              "name": "Full Name",
+              "value": "={{ $('FilterSheet').item.json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "9df51da0-ebed-4bd7-931e-6466494398c5",
+              "name": "=Email",
+              "value": "={{ $('FilterSheet').item.json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "5030b469-7f91-47de-a2e9-f3903fa0e445",
+              "name": "Position",
+              "value": "={{ $('FilterSheet').item.json['Position '] }}",
+              "type": "string"
+            },
+            {
+              "id": "1da50a48-421e-4050-8046-86e149dc6601",
+              "name": "status",
+              "value": "={{ $('FilterSheet').item.json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "=all",
+        "options": {}
+      },
+      "id": "fec79fe7-5599-46c8-89cc-dde585ef3612",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "db8a3180-4574-4d77-b6cc-ff93fe3197a0",
+              "leftValue": "={{ $json.Experience }}",
+              "rightValue": "={{ 3 }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "39706b3f-68b2-40f6-905f-19de87407b20",
+      "name": "CategorizeApplicants",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "49eb1199-5b5a-4165-bc2e-09f07f8187e1",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        -80
+      ],
+      "webhookId": "47f275ae-62dd-4647-bc8c-1d52c9af5f3e"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.Email }}",
+        "subject": "=INTERVIEW INVITATION - {{ $json.Position }}",
+        "emailType": "text",
+        "message": "=Dear {{ $('CategorizeApplicants').item.json['Full Name'] }},  \n\nThank you for your application for the {{ $('CategorizeApplicants').item.json.Position }} position. \n\nWe are pleased to inform you that your application has been shortlisted for the next stage of the recruitment process. \n\nWe would like to invite you for an interview. \n\nFurther details regarding the interview date, time, and venue will be communicated to you. \n\nPlease keep an eye on your email for the interview details.\n\nBest regards, \nHR Team",
+        "options": {}
+      },
+      "id": "c996dc5c-03ea-468d-a52f-07eb00ee5037",
+      "name": "InviteForInterview",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        -80
+      ],
+      "webhookId": "dba23158-9e1a-439c-9d9b-9122daddccd6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Job Application (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1668382968,
+          "mode": "list",
+          "cachedResultName": "response",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=1668382968"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('CategorizeApplicants').item.json.Email }}",
+            "status": "shortlisted"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Position ",
+              "displayName": "Position ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link to Portfolio",
+              "displayName": "Link to Portfolio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8c44d31d-b6a2-48a7-9384-31be2bc0677a",
+      "name": "UpdateSheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        -80
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "4908c3fe-23c0-482f-ba2c-8f42fba234e7",
+      "name": "Wait1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        112
+      ],
+      "webhookId": "47268cd8-f84c-45f9-adc8-b494c2f84e50"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=APPLICATION UPDATE -  {{ $('Edit Fields').item.json.Position }}",
+        "emailType": "text",
+        "message": "=Dear {{ $('Edit Fields').item.json['Full Name'] }},\n\nThank you for taking the time to apply for the {{ $('Edit Fields').item.json.Position }} position.\n\nAfter reviewing your application, we will not be progressing with your application to the interview stage at this time.\n\nWe appreciate your interest and encourage you to keep an eye out for future opportunities that may be a better fit for your experience.\n\nWe wish you all the best in your career journey.\n\nBest regards,\nHR Team",
+        "options": {}
+      },
+      "id": "1a75b579-3ccb-4913-8d17-8dec99d4bb03",
+      "name": "BenchNotification",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        112
+      ],
+      "webhookId": "9dcb7e5f-e36a-496d-8422-c1529c0a0211",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Job Application (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1668382968,
+          "mode": "list",
+          "cachedResultName": "response",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=1668382968"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "Benched",
+            "Email": "={{ $('CategorizeApplicants').item.json.Email }}",
+            "Full Name": "="
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Position ",
+              "displayName": "Position ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link to Portfolio",
+              "displayName": "Link to Portfolio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e19197cb-442c-488a-88dc-743d658f57d0",
+      "name": "UpdateSheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        112
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Job Application (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1668382968,
+          "mode": "list",
+          "cachedResultName": "response",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=1668382968"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        16
+      ],
+      "id": "947983ea-6a2b-4b26-be1b-227cc570cec8",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "29176c36-6b53-484d-8fa2-533454272c4c",
+              "leftValue": "={{ $json['Full Name'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        16
+      ],
+      "id": "e195d7a3-19f2-41fa-8e84-4a6080dc33d2",
+      "name": "FilterSheet"
+    },
+    {
+      "parameters": {
+        "content": "Candidate who meets the criteria are shortlisted for interview.\n[Experience >= 3years]"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1184,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "7f3e5f88-fd95-409d-b8ab-3d77a74a3754",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Candidate who do not meet the recruitment criteria",
+        "height": 80,
+        "width": 208
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1168,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "25b59438-d62d-4ac6-82c6-0f4d406df2f3",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "ConfirmationMessage": {
+      "main": [
+        [
+          {
+            "node": "HRnotification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HRnotification": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "CategorizeApplicants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CategorizeApplicants": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "InviteForInterview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "InviteForInterview": {
+      "main": [
+        [
+          {
+            "node": "UpdateSheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "BenchNotification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BenchNotification": {
+      "main": [
+        [
+          {
+            "node": "UpdateSheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "FilterSheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FilterSheet": {
+      "main": [
+        [
+          {
+            "node": "ConfirmationMessage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "c7d96b25-b76d-4d52-8552-f3e7b6234b67",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "38wl1s394QYbZxyk",
+  "tags": [],
+  "credsTemplate": null
+}
