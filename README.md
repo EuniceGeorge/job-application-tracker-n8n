@@ -4,8 +4,6 @@ An n8n workflow that takes a hiring process from "applications sit in an inbox f
 
 Built as the capstone assignment for the TS Academy AI Automation Engineering Bootcamp (2026).
 
-**Demo video:** [Watch the walkthrough and live test on Loom](LOOM_LINK_HERE)
-
 ![Workflow canvas](docs/workflow-canvas.png)
 
 ## The problem
@@ -53,7 +51,7 @@ flowchart LR
 | 3 or more | Shortlisted | Interview invitation (details to follow) | `shortlisted` |
 | Under 3 | Benched | Application update: not progressing at this time | `Benched` |
 
-**Why this threshold:** [ADD YOUR REASONING, for example: three years separates entry-level applicants from people who can work independently in the role.]
+**Why this threshold:**  Three years separates entry-level applicants from people who can work independently in the role.
 
 The experience value is converted to a number in `Edit Fields` and compared with strict number typing, so the branch does not break on text input. The form field should be a number or dropdown, never free text.
 
@@ -85,11 +83,11 @@ Note: the Position column header in the sheet has a trailing space (`Position `)
 
 Live test shown in the demo video:
 
-- A test applicant submitted the form and the row appeared in the sheet automatically.
+- A test applicant submitted the form, and the row appeared in the sheet automatically.
 - The HR notification email arrived with the applicant's details.
 - Applicants with 5 and 7 years of experience were marked `shortlisted`; an applicant with 2 years was marked `Benched`.
-- [ADD: time from submission to confirmation email, e.g. under X minutes]
-- [ADD: manual steps removed per application, e.g. X]
+- The time from submission to confirmation email, under 5 minutes]
+
 
 ## Screenshots
 
@@ -111,7 +109,7 @@ Add your own screenshots to the `docs/` folder (remove or blur any real personal
 3. The export has placeholders where private values were removed. Add your own **Gmail OAuth2** and **Google Sheets OAuth2** credentials and select them in every Gmail and Google Sheets node.
 4. In the Google Sheets Trigger and both update nodes, select your own sheet (the export contains `YOUR_SHEET_ID`).
 5. In `HRnotification`, replace `hr@example.com` with your HR address.
-6. Edit the email text in the confirmation, invitation and application-update nodes to match your company, and set the Wait duration and unit you want.
+6. Edit the email text in the confirmation, invitation, and application-update nodes to match your company, and set the Wait duration and unit you want.
 7. Publish (activate) the workflow, submit a test application, and check your inbox and sheet.
 
 ## Limitations and next steps
@@ -124,5 +122,5 @@ Add your own screenshots to the `docs/` folder (remove or blur any real personal
 
 ## About
 
-Built by **Eunice Deinma-George**, backend developer moving into AI automation and agentic workflows.
+Built by **Eunice Deinma-George**, a backend developer moving into AI automation and agentic workflows.
 [LinkedIn](https://www.linkedin.com/in/eunicedeinma-george)
